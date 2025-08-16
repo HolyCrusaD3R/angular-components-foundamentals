@@ -1,0 +1,12 @@
+<p>Form To Add Task</p>
+
+<form [formGroup]="taskForm" (ngSubmit)="handleSubmit()">
+  <input type="text" formControlName="description" />
+  <select formControlName="priority">
+    <option value="High">High</option>
+    <option value="Low">Low</option>
+  </select>
+  <button [disabled]="taskForm.invalid">Submit</button>
+</form>
+
+<button [routerLink]="'/'">Back to All Tasks</button>

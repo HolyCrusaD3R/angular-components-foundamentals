@@ -36,4 +36,12 @@ export class TaskService {
   deleteTask(id: number): void {
     this.tasks.update((tasks) => tasks.filter((t) => t.id !== id));
   }
+
+  addTask(description: string, priority: 'High' | 'Low') {
+    const newId = Math.max(...this.tasks().map((t) => t.id)) + 1;
+    this.tasks.update((tasks) => [
+      ...tasks,
+      { description, priority, id: newId },
+    ]);
+  }
 }
