@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TaskComponent } from '../task/task';
 import { Task } from '../interface/task';
+import { TaskService } from '../task-service';
 
 @Component({
   selector: 'app-single-task',
@@ -12,30 +13,40 @@ import { Task } from '../interface/task';
     <div class="single-task">
       <h2>Task Details</h2>
 
-      <app-task [task]="task()" />
-      <button [routerLink]="'/'">Back to All Tasks</button>
+      <app-task [task]="task()" (click)="flipPriority()" />
+      <button (click)="deleteTask()">Delete This Task</button>
     </div>
     } @else {
     <h2>Task not found</h2>
     }
+    <button [routerLink]="'/'">Back to All Tasks</button>
   `,
 })
 export class SingleTask implements OnInit {
   private route = inject(ActivatedRoute);
-
-  task = signal<any>(null);
-  tasks = signal<Task[]>([
-    { description: 'Buy Groceries', priority: 'High' as const, id: 0 },
-    { description: 'Buy a Bicycle', priority: 'High' as const, id: 1 },
-    { description: 'Fix the Computer', priority: 'Low' as const, id: 2 },
-    { description: 'Attend a Party', priority: 'High' as const, id: 3 },
-    { description: 'Study for Exams', priority: 'Low' as const, id: 4 },
-    { description: 'Feed the Dog', priority: 'High' as const, id: 5 },
-  ]);
+  private taskService = inject(TaskService);
+  private taskId = signal<number | null>(null);
+  task = computed(() => {
+    const id = this.taskId();
+    return id !== null ? this.taskService.getTaskById(id) : undefined;
+  });
 
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    const foundTask = this.tasks().find((t) => t.id === id);
-    this.task.set(foundTask || null);
+    this.taskId.set(id);
+  }
+
+  flipPriority(): void {
+    const id = this.taskId();
+    if (id !== null) {
+      this.taskService.flipPriority(id);
+    }
+  }
+
+  deleteTask() {
+    const id = this.taskId();
+    if (id !== null) {
+      this.taskService.deleteTask(id);
+    }
   }
 }
